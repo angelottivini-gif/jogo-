@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#172e4b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💎</text></svg>">
   <title>A Lenda do Cristal Magico</title>
   <style>
@@ -60,6 +66,19 @@
       background: rgba(7, 26, 30, 0.55);
       font-weight: 800;
     }
+
+    #install {
+      min-height: 38px;
+      padding: 6px 12px;
+      border: 1px solid rgba(131, 239, 255, 0.35);
+      border-radius: 999px;
+      background: rgba(15, 98, 105, 0.8);
+      color: var(--ink);
+      font-size: 13px;
+      box-shadow: none;
+    }
+
+    #install[hidden] { display: none; }
 
     #health {
       position: relative;
@@ -251,6 +270,7 @@
 <body>
   <header>
     <h1>💎 A Lenda do Cristal Mágico</h1>
+    <button id="install" hidden>Instalar app</button>
     <div id="status">
       <div class="badge" id="health"><span>Vida: 100 ❤️</span></div>
       <div class="badge" id="crystals">Cristais: 0 / 18 💎</div>
@@ -297,6 +317,8 @@
     const bossHud = document.getElementById("boss-hud");
     const bossFill = document.getElementById("boss-fill");
     const bossPercent = document.getElementById("boss-percent");
+    const installButton = document.getElementById("install");
+    let installPrompt = null;
 
     const TOTAL_CRYSTALS = 18;
     const WORLD_WIDTH = 2400;
@@ -1016,6 +1038,28 @@
     });
     document.getElementById("restart").addEventListener("click", reset);
     window.addEventListener("resize", resize);
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      installPrompt = null;
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => console.error("Nao foi possivel preparar o jogo offline:", error));
+      });
+    }
 
     resize();
     reset();
