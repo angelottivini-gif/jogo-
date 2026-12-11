@@ -61,6 +61,16 @@
       font-weight: 800;
     }
 
+    #sound-toggle {
+      min-height: 38px;
+      width: 44px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(7, 26, 30, 0.55);
+      box-shadow: none;
+      font-size: 17px;
+    }
+
     #health {
       position: relative;
       overflow: hidden;
@@ -254,6 +264,7 @@
     <div id="status">
       <div class="badge" id="health"><span>Vida: 100 ❤️</span></div>
       <div class="badge" id="crystals">Cristais: 0 / 18 💎</div>
+      <button id="sound-toggle" aria-label="Desativar sons" title="Som ligado">🔊</button>
     </div>
   </header>
 
@@ -293,6 +304,7 @@
     const resultTitle = document.getElementById("result-title");
     const resultText = document.getElementById("result-text");
     const magicButton = document.getElementById("magic");
+    const soundButton = document.getElementById("sound-toggle");
     const questText = document.getElementById("quest-text");
     const bossHud = document.getElementById("boss-hud");
     const bossFill = document.getElementById("boss-fill");
@@ -301,7 +313,7 @@
     const TOTAL_CRYSTALS = 18;
     const WORLD_WIDTH = 2400;
     const WORLD_HEIGHT = 1600;
-    let player, crystals, monsters, particles, score, hp, keys, lastTime, playing, camera, trees, decorations;
+    let player, crystals, monsters, particles, potions, score, hp, keys, lastTime, playing, camera, trees, decorations;
     let fireflies = [];
     let magicReadyAt = 0;
     let damageFlash = 0;
@@ -310,6 +322,7 @@
     let dashReadyAt = 0;
     let audioContext = null;
     let boss = null;
+    let soundEnabled = true;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -334,6 +347,7 @@
       crystals = [];
       monsters = [];
       particles = [];
+      potions = [];
       trees = [];
       decorations = [];
       fireflies = [];
@@ -351,6 +365,9 @@
       bossHud.classList.remove("visible");
 
       for (let i = 0; i < TOTAL_CRYSTALS; i++) crystals.push({ ...randomPoint(), taken: false, phase: Math.random() * Math.PI * 2 });
+      for (let i = 0; i < 5; i++) {
+        potions.push({ ...randomPoint(), taken: false, phase: Math.random() * Math.PI * 2 });
+      }
       for (let i = 0; i < 18; i++) {
         let point = randomPoint();
         let attempts = 0;
@@ -363,7 +380,8 @@
           phase: Math.random() * 8,
           hp: i === 0 ? 8 : 2,
           maxHp: i === 0 ? 8 : 2,
-          boss: i === 0
+          boss: i === 0,
+          awakened: i !== 0
         });
       }
       boss = monsters.find(m => m.boss) || null;
@@ -408,6 +426,7 @@
     }
 
     function playTone(frequency, duration = 0.08, type = "sine", volume = 0.04) {
+      if (!soundEnabled) return;
       if (!audioContext) {
         const AudioCtor = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtor) return;
@@ -433,12 +452,15 @@
       let hits = 0;
 
       monsters.forEach(m => {
-        if (m.alive && Math.hypot(m.x - player.x, m.y - player.y) < 95) {
+        if (m.alive && (!m.boss || m.awakened) && Math.hypot(m.x - player.x, m.y - player.y) < 95) {
           m.hp--;
           m.hitFlash = 1;
           hits++;
           spawnParticles(m.x, m.y, m.boss ? "#f09cff" : "#c98cff", m.boss ? 24 : 14);
-          if (m.hp <= 0) m.alive = false;
+          if (m.hp <= 0) {
+            m.alive = false;
+            if (m.boss) endGame(true);
+          }
         }
       });
       playTone(hits ? 620 : 260, hits ? 0.12 : 0.06, hits ? "triangle" : "sine", hits ? 0.055 : 0.025);
@@ -449,9 +471,10 @@
       playing = false;
       resultTitle.textContent = won ? "Vitória!" : "A jornada acabou";
       resultText.textContent = won
-        ? `Você reuniu os ${TOTAL_CRYSTALS} cristais e venceu a floresta!`
+        ? `Você reuniu os ${TOTAL_CRYSTALS} cristais e derrotou o Guardião das Sombras!`
         : `Você reuniu ${score} cristais antes de cair. Tente novamente!`;
       overlay.classList.add("visible");
+      playTone(won ? 880 : 130, won ? 0.45 : 0.35, won ? "triangle" : "sawtooth", 0.055);
     }
 
     function update(dt, now) {
@@ -496,7 +519,22 @@
           score++;
           playTone(520 + score * 28, 0.16, "sine", 0.045);
           spawnParticles(c.x, c.y, "#54eaff", 16);
-          if (score === TOTAL_CRYSTALS) endGame(true);
+          if (score === TOTAL_CRYSTALS && boss) {
+            boss.awakened = true;
+            boss.speed = 48;
+            spawnParticles(boss.x, boss.y, "#f09cff", 44);
+            playTone(180, 0.65, "sawtooth", 0.06);
+          }
+        }
+      });
+
+      potions.forEach(potion => {
+        potion.phase += dt * 2;
+        if (!potion.taken && hp < 100 && Math.hypot(potion.x - player.x, potion.y - player.y) < 28) {
+          potion.taken = true;
+          hp = Math.min(100, hp + 25);
+          spawnParticles(potion.x, potion.y, "#78ffad", 20);
+          playTone(740, 0.22, "sine", 0.05);
         }
       });
 
@@ -504,6 +542,7 @@
         if (!m.alive) return;
         m.phase += dt;
         m.hitFlash = Math.max(0, (m.hitFlash || 0) - dt * 4);
+        if (m.boss && !m.awakened) return;
         const distance = Math.hypot(player.x - m.x, player.y - m.y);
         if (distance < 260 && distance > 1) {
           m.x += ((player.x - m.x) / distance) * m.speed * dt;
@@ -516,7 +555,7 @@
         m.y = Math.max(m.radius, Math.min(WORLD_HEIGHT - m.radius, m.y));
 
         if (distance < player.radius + m.radius + 4 && now >= invulnerableUntil && now - lastDamageAt >= 1200) {
-          hp -= 10;
+          hp -= m.boss ? 16 : 10;
           playTone(110, 0.22, "sawtooth", 0.04);
           lastDamageAt = now;
           damageFlash = 1;
@@ -529,7 +568,7 @@
 
       if (boss && boss.alive) {
         const distanceToBoss = Math.hypot(player.x - boss.x, player.y - boss.y);
-        bossHud.classList.toggle("visible", distanceToBoss < 520);
+        bossHud.classList.toggle("visible", boss.awakened && distanceToBoss < 520);
         const bossHealth = Math.max(0, boss.hp / boss.maxHp);
         bossFill.style.width = `${bossHealth * 100}%`;
         bossPercent.textContent = `${Math.round(bossHealth * 100)}%`;
@@ -553,7 +592,7 @@
       healthText.innerHTML = `<span>Vida: ${healthValue} ❤️</span>`;
       crystalText.textContent = `Cristais: ${score} / ${TOTAL_CRYSTALS} 💎`;
       questText.textContent = score >= TOTAL_CRYSTALS
-        ? "Você completou a missão"
+        ? "O Guardião despertou! Derrote-o com ✨"
         : `Reúna cristais: ${TOTAL_CRYSTALS - score} restantes`;
     }
 
@@ -780,6 +819,34 @@
         ctx.restore();
       });
 
+      potions.forEach(potion => {
+        if (potion.taken) return;
+        const bob = Math.sin(potion.phase) * 3;
+        ctx.save();
+        ctx.translate(potion.x, potion.y + bob);
+        ctx.fillStyle = "rgba(91, 255, 158, 0.15)";
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 14, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = "#79ffad";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#e9fff0";
+        ctx.fillRect(-4, -12, 8, 5);
+        ctx.fillStyle = "#4ddc8b";
+        ctx.beginPath();
+        ctx.moveTo(-6, -7);
+        ctx.lineTo(6, -7);
+        ctx.lineTo(9, 3);
+        ctx.quadraticCurveTo(8, 12, 0, 12);
+        ctx.quadraticCurveTo(-8, 12, -9, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255,255,255,.8)";
+        ctx.fillRect(-4, -4, 2, 8);
+        ctx.restore();
+      });
+
       monsters.forEach(m => {
         if (!m.alive) return;
         ctx.save();
@@ -929,6 +996,10 @@
           nearestCrystal = c;
         }
       });
+      if (boss?.alive && boss.awakened) {
+        ctx.fillStyle = "#fa83e7";
+        ctx.fillRect(mapX + boss.x / WORLD_WIDTH * mapW - 2, mapY + boss.y / WORLD_HEIGHT * mapH - 2, 5, 5);
+      }
       if (nearestCrystal && nearestDistance > 170) {
         const screenX = nearestCrystal.x - camera.x;
         const screenY = nearestCrystal.y - camera.y;
@@ -1013,6 +1084,13 @@
     magicButton.addEventListener("pointerdown", event => {
       event.preventDefault();
       attack();
+    });
+    soundButton.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundButton.textContent = soundEnabled ? "🔊" : "🔇";
+      soundButton.setAttribute("aria-label", soundEnabled ? "Desativar sons" : "Ativar sons");
+      soundButton.title = soundEnabled ? "Som ligado" : "Som desligado";
+      if (soundEnabled) playTone(660, 0.1, "sine", 0.03);
     });
     document.getElementById("restart").addEventListener("click", reset);
     window.addEventListener("resize", resize);

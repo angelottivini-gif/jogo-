@@ -2,6 +2,18 @@
 
 Jogo Android offline. O jogo abre dentro de um app nativo e nao precisa de site, navegador ou conexao com a internet.
 
+## Jogar no navegador
+
+O jogo para navegador fica em `index.html`. Quando o GitHub Pages estiver habilitado para o repositorio, ele abrira em:
+https://angelottivini-gif.github.io/jogo-/
+
+## Novidades
+
+- Objetivo com final de verdade: encontre todos os cristais para despertar o Guardiao das Sombras e depois derrote-o.
+- Cinco pocoes espalhadas pelo mapa recuperam vida.
+- Efeitos sonoros podem ser ativados ou silenciados pelo botao de alto-falante.
+- O Guardiao aparece no minimapa depois que desperta.
+
 ## Instalar no Android
 
 1. Baixe [`app-debug.apk`](https://github.com/angelottivini-gif/jogo-/releases/download/v1.0.0/app-debug.apk).
