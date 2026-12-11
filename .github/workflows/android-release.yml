@@ -25,15 +25,26 @@ jobs:
           gradle-version: "8.11.1"
       - name: Build APK
         run: gradle -p android assembleDebug
+      - name: Package game for local web server
+        run: |
+          mkdir -p dist/web-server
+          cp index.html dist/web-server/index.html
+          cd dist/web-server
+          zip -9 ../lenda-cristal-web.zip index.html
+          cd ../..
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lenda-do-cristal-android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: lenda-do-cristal
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            dist/lenda-cristal-web.zip
           if-no-files-found: error
       - name: Publish APK release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            dist/lenda-cristal-web.zip

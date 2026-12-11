@@ -1,11 +1,15 @@
-# A Lenda do Cristal Magico — Android
+# A Lenda do Cristal Magico
 
-Jogo Android offline. O jogo abre dentro de um app nativo e nao precisa de site, navegador ou conexao com a internet.
+Jogo de exploracao em mundo aberto. Esta versao pode ser instalada como app Android ou servida localmente pelo app Web Server do celular.
 
-## Jogar no navegador
+## Usar no app Web Server do celular
 
-O jogo para navegador fica em `index.html`. Quando o GitHub Pages estiver habilitado para o repositorio, ele abrira em:
-https://angelottivini-gif.github.io/jogo-/
+1. Baixe `lenda-cristal-web.zip` na pagina [Releases](https://github.com/angelottivini-gif/jogo-/releases).
+2. No app **Arquivos** do Android, extraia o ZIP.
+3. Copie `index.html` para a pasta de arquivos do site indicada pelo seu app Web Server (normalmente `www`, `htdocs` ou `public`).
+4. Inicie o servidor e abra no navegador o endereco local que o app mostrar, por exemplo `http://localhost:8080`.
+
+O pacote web contem um unico `index.html`, sem bibliotecas ou imagens externas. O servidor precisa permitir acessar arquivos da pasta escolhida. O GitHub nao executa o jogo dentro do app GitHub.
 
 ## Novidades
 
@@ -14,9 +18,9 @@ https://angelottivini-gif.github.io/jogo-/
 - Efeitos sonoros podem ser ativados ou silenciados pelo botao de alto-falante.
 - O Guardiao aparece no minimapa depois que desperta.
 
-## Instalar no Android
+## Instalar como app Android
 
-1. Baixe [`app-debug.apk`](https://github.com/angelottivini-gif/jogo-/releases/download/v1.0.0/app-debug.apk).
+1. Baixe `app-debug.apk` na pagina [Releases](https://github.com/angelottivini-gif/jogo-/releases).
 2. Abra o app **Arquivos** ou **Downloads** do celular e toque em `app-debug.apk`.
 3. Se aparecer a opcao "Abrir com", escolha **Instalador de pacotes** ou **Instalador do Android**. O Acode e um editor de codigo; nao escolha essa opcao para instalar.
 4. Se o Android bloquear a instalacao, permita que **Arquivos** instale apps dessa origem e tente novamente.
