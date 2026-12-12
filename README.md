@@ -4,7 +4,7 @@ Jogo de exploracao em mundo aberto. Esta versao pode ser instalada como app Andr
 
 ## Usar no app Web Server do celular
 
-1. Baixe `lenda-cristal-web.zip` na pagina [Releases](https://github.com/angelottivini-gif/jogo-/releases).
+1. [Baixe o pacote para Web Server](https://github.com/angelottivini-gif/jogo-/releases/download/v1.2.0/lenda-cristal-web.zip).
 2. No app **Arquivos** do Android, extraia o ZIP.
 3. Copie `index.html` para a pasta de arquivos do site indicada pelo seu app Web Server (normalmente `www`, `htdocs` ou `public`).
 4. Inicie o servidor e abra no navegador o endereco local que o app mostrar, por exemplo `http://localhost:8080`.
@@ -17,10 +17,12 @@ O pacote web contem um unico `index.html`, sem bibliotecas ou imagens externas. 
 - Cinco pocoes espalhadas pelo mapa recuperam vida.
 - Efeitos sonoros podem ser ativados ou silenciados pelo botao de alto-falante.
 - O Guardiao aparece no minimapa depois que desperta.
+- Mundo expandido com cinco biomas, lagos, caminhos, ruinas e santuarios de cristais.
+- Cristais em grupos e uma batalha final contra o Guardiao, que desperta depois de encontrar todos os 24.
 
 ## Instalar como app Android
 
-1. Baixe `app-debug.apk` na pagina [Releases](https://github.com/angelottivini-gif/jogo-/releases).
+1. Baixe [`app-debug.apk`](https://github.com/angelottivini-gif/jogo-/releases/download/v1.2.0/app-debug.apk).
 2. Abra o app **Arquivos** ou **Downloads** do celular e toque em `app-debug.apk`.
 3. Se aparecer a opcao "Abrir com", escolha **Instalador de pacotes** ou **Instalador do Android**. O Acode e um editor de codigo; nao escolha essa opcao para instalar.
 4. Se o Android bloquear a instalacao, permita que **Arquivos** instale apps dessa origem e tente novamente.

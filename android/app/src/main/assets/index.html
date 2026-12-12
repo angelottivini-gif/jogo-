@@ -122,6 +122,15 @@
       font-weight: 800;
     }
 
+    #region-label {
+      display: block;
+      margin-top: 5px;
+      color: #b7cfc7;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
     #boss-hud {
       position: absolute;
       left: 50%;
@@ -136,9 +145,13 @@
       box-shadow: 0 8px 28px rgba(10, 4, 20, 0.35);
       transition: transform 300ms ease;
       text-align: left;
+      visibility: hidden;
     }
 
-    #boss-hud.visible { transform: translateX(-50%) translateY(0); }
+    #boss-hud.visible {
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
     #boss-name {
       display: flex;
       justify-content: space-between;
@@ -166,6 +179,7 @@
       position: relative;
       height: calc(100vh - 158px);
       min-height: 220px;
+      overflow: hidden;
       background: #183d31;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: inset 0 16px 30px rgba(5, 22, 20, 0.2);
@@ -273,6 +287,7 @@
     <div id="quest">
       <strong>Objetivo atual</strong>
       <span id="quest-text">Encontre cristais mágicos</span>
+      <small id="region-label">Floresta Esmeralda</small>
     </div>
     <div id="boss-hud">
       <div id="boss-name"><span>Guardião das Sombras</span><span id="boss-percent">100%</span></div>
@@ -309,10 +324,31 @@
     const bossHud = document.getElementById("boss-hud");
     const bossFill = document.getElementById("boss-fill");
     const bossPercent = document.getElementById("boss-percent");
+    const regionLabel = document.getElementById("region-label");
 
-    const TOTAL_CRYSTALS = 18;
-    const WORLD_WIDTH = 2400;
-    const WORLD_HEIGHT = 1600;
+    const TOTAL_CRYSTALS = 24;
+    const WORLD_WIDTH = 4800;
+    const WORLD_HEIGHT = 3200;
+    const LAKES = [
+      { x: 1420, y: 1450, rx: 260, ry: 175 },
+      { x: 3440, y: 1430, rx: 235, ry: 155 },
+      { x: 2310, y: 760, rx: 185, ry: 120 },
+      { x: 2100, y: 2580, rx: 280, ry: 170 }
+    ];
+    const SHRINES = [
+      { x: 700, y: 850 },
+      { x: 2350, y: 500 },
+      { x: 4110, y: 850 },
+      { x: 690, y: 2410 },
+      { x: 2380, y: 2800 },
+      { x: 4110, y: 2410 }
+    ];
+    const WORLD_FEATURES = [
+      { x: 1090, y: 700, type: "standing-stones" },
+      { x: 3670, y: 740, type: "ruins" },
+      { x: 910, y: 2170, type: "hut" },
+      { x: 3870, y: 2150, type: "obelisk" }
+    ];
     let player, crystals, monsters, particles, potions, score, hp, keys, lastTime, playing, camera, trees, decorations;
     let fireflies = [];
     let magicReadyAt = 0;
@@ -333,11 +369,39 @@
       if (player) player.speed = Math.max(180, rect.width * 0.27);
     }
 
+    function lakeAt(x, y, padding = 0) {
+      return LAKES.find(lake => {
+        const dx = (x - lake.x) / (lake.rx + padding);
+        const dy = (y - lake.y) / (lake.ry + padding);
+        return dx * dx + dy * dy < 1;
+      });
+    }
+
+    function biomeAt(x, y) {
+      if (y < 740) return "highlands";
+      if (x > 3050 && y > 2050) return "desert";
+      if (x > 3050 && y < 2050) return "autumn";
+      if (x < 1650 && y > 1950) return "swamp";
+      return "forest";
+    }
+
+    function inView(entity, margin = 80) {
+      return entity.x >= camera.x - margin
+        && entity.x <= camera.x + canvas.clientWidth + margin
+        && entity.y >= camera.y - margin
+        && entity.y <= camera.y + canvas.clientHeight + margin;
+    }
+
     function randomPoint(margin = 35) {
-      return {
-        x: margin + Math.random() * Math.max(1, WORLD_WIDTH - margin * 2),
-        y: margin + Math.random() * Math.max(1, WORLD_HEIGHT - margin * 2)
-      };
+      let point;
+      let attempts = 0;
+      do {
+        point = {
+          x: margin + Math.random() * Math.max(1, WORLD_WIDTH - margin * 2),
+          y: margin + Math.random() * Math.max(1, WORLD_HEIGHT - margin * 2)
+        };
+      } while (lakeAt(point.x, point.y, 35) && attempts++ < 40);
+      return point;
     }
 
     function reset() {
@@ -364,44 +428,68 @@
       overlay.classList.remove("visible");
       bossHud.classList.remove("visible");
 
-      for (let i = 0; i < TOTAL_CRYSTALS; i++) crystals.push({ ...randomPoint(), taken: false, phase: Math.random() * Math.PI * 2 });
+      SHRINES.forEach(shrine => {
+        for (let i = 0; i < 4; i++) {
+          let point;
+          let attempts = 0;
+          do {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 30 + Math.random() * 105;
+            point = {
+              x: shrine.x + Math.cos(angle) * radius,
+              y: shrine.y + Math.sin(angle) * radius
+            };
+          } while (lakeAt(point.x, point.y, 30) && attempts++ < 25);
+          crystals.push({
+            ...point,
+            taken: false,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      });
       for (let i = 0; i < 5; i++) {
         potions.push({ ...randomPoint(), taken: false, phase: Math.random() * Math.PI * 2 });
       }
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 32; i++) {
         let point = randomPoint();
         let attempts = 0;
-        while (Math.hypot(point.x - start.x, point.y - start.y) < 500 && attempts++ < 100) point = randomPoint();
+        while ((Math.hypot(point.x - start.x, point.y - start.y) < 650
+          || (i === 0 && Math.hypot(point.x - SHRINES[4].x, point.y - SHRINES[4].y) < 300))
+          && attempts++ < 100) point = randomPoint();
         monsters.push({
           ...point,
-          radius: i === 0 ? 32 : 18,
+          radius: i === 0 ? 42 : 18 + Math.random() * 4,
           alive: true,
-          speed: i === 0 ? 28 : 38 + Math.random() * 20,
+          speed: i === 0 ? 32 : 38 + Math.random() * 24,
           phase: Math.random() * 8,
-          hp: i === 0 ? 8 : 2,
-          maxHp: i === 0 ? 8 : 2,
+          hp: i === 0 ? 10 : 2,
+          maxHp: i === 0 ? 10 : 2,
           boss: i === 0,
-          awakened: i !== 0
+          awakened: i !== 0,
+          biome: biomeAt(point.x, point.y),
+          colorSeed: Math.random()
         });
       }
       boss = monsters.find(m => m.boss) || null;
-      for (let i = 0; i < 180; i++) {
+      if (boss) Object.assign(boss, { x: SHRINES[4].x, y: SHRINES[4].y, speed: 42 });
+      for (let i = 0; i < 430; i++) {
         let point = randomPoint(28);
         let attempts = 0;
-        while (Math.hypot(point.x - start.x, point.y - start.y) < 130 && attempts++ < 20) point = randomPoint(28);
-        trees.push(point);
+        while ((Math.hypot(point.x - start.x, point.y - start.y) < 130 || lakeAt(point.x, point.y, 100)) && attempts++ < 30) point = randomPoint(28);
+        trees.push({ ...point, size: 0.75 + Math.random() * 0.8, biome: biomeAt(point.x, point.y), phase: Math.random() * 6 });
       }
-      for (let i = 0; i < 520; i++) {
+      for (let i = 0; i < 2600; i++) {
         const point = randomPoint(16);
         const roll = Math.random();
         decorations.push({
           ...point,
-          type: roll < 0.68 ? "grass" : roll < 0.86 ? "flower" : "rock",
+          biome: biomeAt(point.x, point.y),
+          type: roll < 0.6 ? "grass" : roll < 0.8 ? "flower" : roll < 0.94 ? "rock" : "special",
           size: 0.65 + Math.random() * 0.7,
           phase: Math.random() * Math.PI * 2
         });
       }
-      for (let i = 0; i < 55; i++) {
+      for (let i = 0; i < 130; i++) {
         const point = randomPoint(20);
         fireflies.push({
           ...point,
@@ -497,8 +585,10 @@
           dashReadyAt = now + 1200;
           if (Math.random() < 0.35) spawnParticles(player.x, player.y, "#83efff", 2);
         }
-        player.x += dx * movementSpeed * dt;
-        player.y += dy * movementSpeed * dt;
+        const nextX = Math.max(player.radius, Math.min(WORLD_WIDTH - player.radius, player.x + dx * movementSpeed * dt));
+        const nextY = Math.max(player.radius, Math.min(WORLD_HEIGHT - player.radius, player.y + dy * movementSpeed * dt));
+        if (!lakeAt(nextX, player.y, player.radius + 3)) player.x = nextX;
+        if (!lakeAt(player.x, nextY, player.radius + 3)) player.y = nextY;
         if (dx) player.facing = Math.sign(dx);
       }
 
@@ -544,15 +634,19 @@
         m.hitFlash = Math.max(0, (m.hitFlash || 0) - dt * 4);
         if (m.boss && !m.awakened) return;
         const distance = Math.hypot(player.x - m.x, player.y - m.y);
-        if (distance < 260 && distance > 1) {
-          m.x += ((player.x - m.x) / distance) * m.speed * dt;
-          m.y += ((player.y - m.y) / distance) * m.speed * dt;
+        let moveX = 0;
+        let moveY = 0;
+        if (distance < 300 && distance > 1) {
+          moveX = ((player.x - m.x) / distance) * m.speed * dt;
+          moveY = ((player.y - m.y) / distance) * m.speed * dt;
         } else {
-          m.x += Math.cos(m.phase * 0.7) * 8 * dt;
-          m.y += Math.sin(m.phase * 0.7) * 8 * dt;
+          moveX = Math.cos(m.phase * 0.7) * 8 * dt;
+          moveY = Math.sin(m.phase * 0.7) * 8 * dt;
         }
-        m.x = Math.max(m.radius, Math.min(WORLD_WIDTH - m.radius, m.x));
-        m.y = Math.max(m.radius, Math.min(WORLD_HEIGHT - m.radius, m.y));
+        const nextMonsterX = Math.max(m.radius, Math.min(WORLD_WIDTH - m.radius, m.x + moveX));
+        const nextMonsterY = Math.max(m.radius, Math.min(WORLD_HEIGHT - m.radius, m.y + moveY));
+        if (!lakeAt(nextMonsterX, m.y, m.radius)) m.x = nextMonsterX;
+        if (!lakeAt(m.x, nextMonsterY, m.radius)) m.y = nextMonsterY;
 
         if (distance < player.radius + m.radius + 4 && now >= invulnerableUntil && now - lastDamageAt >= 1200) {
           hp -= m.boss ? 16 : 10;
@@ -591,14 +685,33 @@
       healthText.style.setProperty("--health", `${healthValue}%`);
       healthText.innerHTML = `<span>Vida: ${healthValue} ❤️</span>`;
       crystalText.textContent = `Cristais: ${score} / ${TOTAL_CRYSTALS} 💎`;
+      const currentBiome = biomeAt(player.x, player.y);
+      regionLabel.textContent = ({
+        highlands: "Picos da Aurora",
+        forest: "Floresta Esmeralda",
+        autumn: "Bosque Dourado",
+        desert: "Dunas do Sol",
+        swamp: "Brejo das Lanternas"
+      })[currentBiome];
       questText.textContent = score >= TOTAL_CRYSTALS
         ? "O Guardião despertou! Derrote-o com ✨"
         : `Reúna cristais: ${TOTAL_CRYSTALS - score} restantes`;
     }
 
-    function drawTree(x, y) {
+    function drawTree(tree) {
+      const { x, y, biome, size, phase } = tree;
+      const foliage = {
+        forest: ["#2c7a48", "#246a40", "#398b50", "#1d5f38", "#1f663a"],
+        autumn: ["#b85c35", "#9d462d", "#d27a3c", "#803b2b", "#aa5632"],
+        swamp: ["#426b49", "#36583f", "#66834a", "#284b3c", "#365c3b"],
+        highlands: ["#547d71", "#456b62", "#70968a", "#385e57", "#466b61"],
+        desert: ["#748849", "#68783f", "#9b9b4e", "#536638", "#687846"]
+      }[biome];
       ctx.save();
       ctx.translate(x, y);
+      ctx.scale(size, size);
+      const sway = Math.sin(performance.now() / 900 + phase) * 1.2;
+      ctx.translate(sway, 0);
       ctx.fillStyle = "rgba(4, 29, 20, 0.28)";
       ctx.beginPath();
       ctx.ellipse(9, 22, 24, 10, -0.15, 0, Math.PI * 2);
@@ -625,11 +738,11 @@
       ctx.stroke();
 
       const canopy = [
-        [-15, -2, 18, "#2c7a48"],
-        [8, -7, 20, "#246a40"],
-        [-2, -22, 22, "#398b50"],
-        [15, 9, 16, "#1d5f38"],
-        [-17, 11, 15, "#1f663a"]
+        [-15, -2, 18, foliage[0]],
+        [8, -7, 20, foliage[1]],
+        [-2, -22, 22, foliage[2]],
+        [15, 9, 16, foliage[3]],
+        [-17, 11, 15, foliage[4]]
       ];
       canopy.forEach(([cx, cy, radius, color]) => {
         ctx.fillStyle = color;
@@ -637,11 +750,118 @@
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
       });
-      ctx.fillStyle = "rgba(137, 196, 119, 0.44)";
+      ctx.fillStyle = biome === "autumn" ? "rgba(255, 202, 105, 0.44)" : "rgba(137, 196, 119, 0.44)";
       ctx.beginPath();
       ctx.arc(-8, -25, 8, 0, Math.PI * 2);
       ctx.arc(8, -18, 7, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWorldFeature(feature, now) {
+      ctx.save();
+      ctx.translate(feature.x, feature.y);
+      if (feature.type === "standing-stones") {
+        ctx.fillStyle = "rgba(12, 31, 31, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(0, 20, 72, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        for (let i = 0; i < 7; i++) {
+          const angle = i * Math.PI * 2 / 7;
+          const x = Math.cos(angle) * 55;
+          const y = Math.sin(angle) * 22;
+          ctx.fillStyle = i % 2 ? "#627d77" : "#80998d";
+          ctx.beginPath();
+          ctx.moveTo(x - 10, y + 10);
+          ctx.lineTo(x - 8, y - 25 - (i % 3) * 5);
+          ctx.lineTo(x + 2, y - 31 - (i % 2) * 5);
+          ctx.lineTo(x + 12, y - 22);
+          ctx.lineTo(x + 10, y + 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(183, 255, 236, 0.5)";
+          ctx.fillRect(x - 2, y - 18, 3, 10);
+        }
+        ctx.strokeStyle = `rgba(94, 255, 221, ${0.24 + Math.sin(now / 400) * 0.08})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 34, 17, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (feature.type === "ruins") {
+        ctx.fillStyle = "rgba(24, 34, 31, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 105, 25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#89745e";
+        ctx.fillRect(-75, -58, 18, 82);
+        ctx.fillRect(57, -58, 18, 82);
+        ctx.fillRect(-84, -70, 38, 15);
+        ctx.fillRect(46, -70, 38, 15);
+        ctx.fillStyle = "#ab9270";
+        ctx.fillRect(-70, -55, 5, 65);
+        ctx.fillRect(62, -55, 5, 65);
+        ctx.fillStyle = "#76624f";
+        ctx.fillRect(-68, -87, 136, 18);
+        ctx.fillStyle = "#9c8363";
+        ctx.fillRect(-59, -82, 118, 5);
+        ctx.fillStyle = "#335346";
+        ctx.beginPath();
+        ctx.arc(0, 23, 35, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "rgba(84, 234, 255, 0.45)";
+        ctx.shadowColor = "#54eaff";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, -26, 6 + Math.sin(now / 240) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (feature.type === "hut") {
+        ctx.fillStyle = "rgba(15, 35, 29, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(0, 24, 77, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#704c32";
+        ctx.fillRect(-48, -30, 96, 54);
+        ctx.fillStyle = "#90613b";
+        ctx.beginPath();
+        ctx.moveTo(-62, -27); ctx.lineTo(0, -84); ctx.lineTo(62, -27);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#33291e";
+        ctx.beginPath();
+        ctx.arc(0, 24, 18, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "#b8e889";
+        ctx.shadowColor = "#b8e889";
+        ctx.shadowBlur = 12;
+        ctx.fillRect(-36, -14, 11, 12);
+        ctx.fillRect(25, -14, 11, 12);
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = "rgba(35, 28, 19, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(4, 25, 38, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#9c8057";
+        ctx.beginPath();
+        ctx.moveTo(-26, 25); ctx.lineTo(-16, -58); ctx.lineTo(0, -88);
+        ctx.lineTo(18, -57); ctx.lineTo(27, 25); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#c5a873";
+        ctx.beginPath();
+        ctx.moveTo(-16, -58); ctx.lineTo(0, -88); ctx.lineTo(7, -55);
+        ctx.lineTo(1, 15); ctx.lineTo(-15, 20); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#332d25";
+        ctx.fillRect(-8, -20, 16, 45);
+        ctx.fillStyle = "#f4c769";
+        ctx.shadowColor = "#ffd166";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, -28 + Math.sin(now / 320) * 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
       ctx.restore();
     }
 
@@ -684,26 +904,128 @@
       ctx.fillStyle = ground;
       ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
+      const snow = ctx.createLinearGradient(0, 0, 0, 900);
+      snow.addColorStop(0, "#b8d5ca");
+      snow.addColorStop(0.68, "#779b89");
+      snow.addColorStop(1, "rgba(60, 132, 82, 0)");
+      ctx.fillStyle = snow;
+      ctx.fillRect(0, 0, WORLD_WIDTH, 900);
+
+      const autumn = ctx.createRadialGradient(4100, 1250, 180, 4000, 1280, 1450);
+      autumn.addColorStop(0, "rgba(177, 103, 55, 0.62)");
+      autumn.addColorStop(0.7, "rgba(180, 113, 60, 0.36)");
+      autumn.addColorStop(1, "rgba(180, 113, 60, 0)");
+      ctx.fillStyle = autumn;
+      ctx.fillRect(2500, 600, 2300, 1800);
+
+      const desert = ctx.createRadialGradient(4050, 2650, 160, 4050, 2650, 1250);
+      desert.addColorStop(0, "rgba(218, 174, 91, 0.9)");
+      desert.addColorStop(0.62, "rgba(201, 157, 83, 0.74)");
+      desert.addColorStop(1, "rgba(201, 157, 83, 0)");
+      ctx.fillStyle = desert;
+      ctx.fillRect(2800, 1750, 2000, 1450);
+
+      const swamp = ctx.createRadialGradient(770, 2580, 90, 770, 2580, 1250);
+      swamp.addColorStop(0, "rgba(47, 82, 61, 0.84)");
+      swamp.addColorStop(0.7, "rgba(48, 91, 63, 0.62)");
+      swamp.addColorStop(1, "rgba(48, 91, 63, 0)");
+      ctx.fillStyle = swamp;
+      ctx.fillRect(0, 1650, 1900, 1550);
+
+      ctx.strokeStyle = "rgba(245, 255, 249, 0.18)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 570);
+      ctx.lineTo(620, 280);
+      ctx.lineTo(920, 545);
+      ctx.lineTo(1550, 205);
+      ctx.lineTo(2020, 570);
+      ctx.lineTo(2570, 300);
+      ctx.lineTo(3050, 570);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(77, 89, 72, 0.16)";
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(2950, 800);
+      ctx.bezierCurveTo(3400, 990, 2860, 1190, 3430, 1360);
+      ctx.bezierCurveTo(3840, 1490, 3220, 1710, 3790, 1880);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 236, 175, 0.17)";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(205, 241, 150, 0.13)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(120, 1940);
+      ctx.bezierCurveTo(570, 1770, 1220, 2050, 1820, 1830);
+      ctx.moveTo(60, 2180);
+      ctx.bezierCurveTo(680, 2040, 1220, 2320, 1780, 2130);
+      ctx.stroke();
+
       ctx.fillStyle = "rgba(255, 228, 148, 0.08)";
       ctx.beginPath();
       ctx.arc(player.x - 240, player.y - 300, 420, 0, Math.PI * 2);
       ctx.fill();
 
+      LAKES.forEach((lake, index) => {
+        ctx.fillStyle = "rgba(21, 47, 50, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(lake.x + 5, lake.y + 13, lake.rx + 17, lake.ry + 17, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#b5a779";
+        ctx.beginPath();
+        ctx.ellipse(lake.x, lake.y, lake.rx + 15, lake.ry + 14, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        const water = ctx.createRadialGradient(lake.x - lake.rx * 0.3, lake.y - lake.ry * 0.4, 10, lake.x, lake.y, lake.rx * 1.3);
+        water.addColorStop(0, "#69c8c0");
+        water.addColorStop(0.48, "#328e91");
+        water.addColorStop(1, "#205866");
+        ctx.fillStyle = water;
+        ctx.beginPath();
+        ctx.ellipse(lake.x, lake.y, lake.rx, lake.ry, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(lake.x, lake.y, lake.rx - 8, lake.ry - 8, -0.08, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(202, 255, 244, 0.24)";
+        ctx.lineWidth = 3;
+        for (let ripple = 0; ripple < 7; ripple++) {
+          const rx = lake.x - lake.rx + ((ripple * 71 + now / 32) % (lake.rx * 2));
+          const ry = lake.y - lake.ry + ((ripple * 43 + 30) % (lake.ry * 2));
+          ctx.beginPath();
+          ctx.moveTo(rx - 15, ry);
+          ctx.quadraticCurveTo(rx, ry - 4, rx + 18, ry);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = "rgba(218, 246, 202, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(lake.x, lake.y, lake.rx, lake.ry, -0.08, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
       ctx.strokeStyle = "rgba(181, 148, 92, 0.42)";
       ctx.lineCap = "round";
-      ctx.lineWidth = 58;
+      ctx.lineWidth = 76;
       ctx.beginPath();
-      ctx.moveTo(100, WORLD_HEIGHT * 0.55);
-      ctx.bezierCurveTo(450, 520, 650, 920, 1050, 760);
-      ctx.bezierCurveTo(1450, 610, 1700, 310, 2300, 410);
+      ctx.moveTo(100, 1580);
+      ctx.bezierCurveTo(800, 1480, 700, 930, 1430, 1040);
+      ctx.bezierCurveTo(2200, 1170, 2030, 1900, 2760, 1640);
+      ctx.bezierCurveTo(3360, 1430, 3090, 900, 3840, 970);
+      ctx.bezierCurveTo(4240, 1010, 4330, 1460, 4700, 1360);
       ctx.stroke();
       ctx.strokeStyle = "rgba(214, 184, 128, 0.16)";
-      ctx.lineWidth = 36;
+      ctx.lineWidth = 48;
       ctx.stroke();
 
       ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
-      for (let x = 0; x < WORLD_WIDTH; x += 38) {
-        for (let y = (x / 38 % 2) * 19; y < WORLD_HEIGHT; y += 38) {
+      const tileSize = 42;
+      const startX = Math.floor(camera.x / tileSize) * tileSize;
+      const startY = Math.floor(camera.y / tileSize) * tileSize;
+      for (let x = startX; x < camera.x + w + tileSize; x += tileSize) {
+        for (let y = startY + (x / tileSize % 2) * 21; y < camera.y + h + tileSize; y += tileSize) {
           ctx.beginPath();
           ctx.arc(x, y, 1.4, 0, Math.PI * 2);
           ctx.fill();
@@ -711,11 +1033,35 @@
       }
 
       decorations.forEach(d => {
+        if (!inView(d, 40)) return;
         ctx.save();
         ctx.translate(d.x, d.y);
         ctx.scale(d.size, d.size);
-        if (d.type === "grass") {
-          ctx.strokeStyle = "rgba(151, 195, 105, 0.48)";
+        if (d.biome === "desert" && d.type === "special") {
+          ctx.fillStyle = "#657d45";
+          ctx.fillRect(-3, -13, 6, 18);
+          ctx.fillRect(-10, -5, 6, 12);
+          ctx.fillRect(4, -8, 6, 11);
+          ctx.fillStyle = "#91a45c";
+          ctx.fillRect(-2, -13, 2, 15);
+        } else if (d.biome === "highlands" && d.type === "special") {
+          ctx.fillStyle = "#d9e7dc";
+          ctx.beginPath();
+          ctx.moveTo(-9, 6); ctx.lineTo(-4, -10); ctx.lineTo(1, -3);
+          ctx.lineTo(7, -13); ctx.lineTo(11, 6); ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#8ab4a4";
+          ctx.fillRect(-2, -2, 3, 8);
+        } else if (d.biome === "swamp" && d.type === "special") {
+          ctx.fillStyle = "rgba(170, 239, 124, 0.22)";
+          ctx.shadowColor = "#b5ff76";
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.arc(0, 0, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (d.type === "grass") {
+          ctx.strokeStyle = d.biome === "desert" ? "rgba(220, 190, 110, 0.62)" : "rgba(151, 195, 105, 0.48)";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(0, 5); ctx.quadraticCurveTo(-2, -2, -5, -7);
@@ -723,7 +1069,7 @@
           ctx.moveTo(0, 5); ctx.quadraticCurveTo(4, -1, 7, -5);
           ctx.stroke();
         } else if (d.type === "flower") {
-          ctx.fillStyle = "#ffe0ef";
+          ctx.fillStyle = d.biome === "autumn" ? "#ffd78a" : d.biome === "highlands" ? "#e5f7ff" : "#ffe0ef";
           for (let i = 0; i < 5; i++) {
             const angle = i * Math.PI * 2 / 5;
             ctx.beginPath();
@@ -735,7 +1081,7 @@
           ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillStyle = "#718274";
+          ctx.fillStyle = d.biome === "desert" ? "#a9916c" : "#718274";
           ctx.beginPath();
           ctx.ellipse(0, 2, 7, 5, 0.2, 0, Math.PI * 2);
           ctx.fill();
@@ -747,44 +1093,38 @@
         ctx.restore();
       });
 
-      ctx.save();
-      ctx.translate(520, 390);
-      ctx.fillStyle = "rgba(55, 73, 67, 0.68)";
-      ctx.fillRect(-58, -15, 116, 28);
-      ctx.fillStyle = "#6f8178";
-      ctx.fillRect(-48, -55, 22, 42);
-      ctx.fillRect(26, -55, 22, 42);
-      ctx.fillStyle = "#51635b";
-      ctx.fillRect(-52, -65, 30, 12);
-      ctx.fillRect(22, -65, 30, 12);
-      ctx.fillStyle = "rgba(190, 210, 196, 0.22)";
-      ctx.fillRect(-43, -47, 5, 20);
-      ctx.fillRect(31, -47, 5, 20);
-      ctx.restore();
+      WORLD_FEATURES.forEach(feature => {
+        if (inView(feature, 150)) drawWorldFeature(feature, now);
+      });
 
-      ctx.save();
-      ctx.translate(1910, 1180);
-      ctx.fillStyle = "rgba(55, 73, 67, 0.68)";
-      ctx.beginPath();
-      ctx.moveTo(-70, 20);
-      ctx.lineTo(-55, -70);
-      ctx.lineTo(-20, -92);
-      ctx.lineTo(18, -70);
-      ctx.lineTo(48, 20);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#4f655b";
-      ctx.fillRect(-24, -25, 48, 45);
-      ctx.fillStyle = "#263a33";
-      ctx.beginPath();
-      ctx.arc(0, 8, 16, Math.PI, 0);
-      ctx.fill();
-      ctx.restore();
+      SHRINES.forEach((shrine, index) => {
+        if (shrine.x < camera.x - 100 || shrine.x > camera.x + w + 100
+          || shrine.y < camera.y - 100 || shrine.y > camera.y + h + 100) return;
+        ctx.save();
+        ctx.translate(shrine.x, shrine.y);
+        ctx.strokeStyle = `rgba(106, 242, 220, ${0.22 + Math.sin(now / 500 + index) * 0.08})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 78, 35, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(206, 255, 242, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 57, 25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let rune = 0; rune < 6; rune++) {
+          const angle = rune * Math.PI / 3 + now / 5000;
+          ctx.fillStyle = "#b5fff1";
+          ctx.fillRect(Math.cos(angle) * 66 - 2, Math.sin(angle) * 27 + 6, 4, 4);
+        }
+        ctx.restore();
+      });
 
-      trees.forEach(t => drawTree(t.x, t.y));
+      trees.forEach(t => {
+        if (inView(t, 65)) drawTree(t);
+      });
 
       crystals.forEach(c => {
-        if (c.taken) return;
+        if (c.taken || !inView(c, 40)) return;
         const bob = Math.sin(c.phase) * 4;
         ctx.save();
         ctx.translate(c.x, c.y + bob);
@@ -820,7 +1160,7 @@
       });
 
       potions.forEach(potion => {
-        if (potion.taken) return;
+        if (potion.taken || !inView(potion, 40)) return;
         const bob = Math.sin(potion.phase) * 3;
         ctx.save();
         ctx.translate(potion.x, potion.y + bob);
@@ -848,7 +1188,7 @@
       });
 
       monsters.forEach(m => {
-        if (!m.alive) return;
+        if (!m.alive || !inView(m, 90)) return;
         ctx.save();
         ctx.translate(m.x, m.y);
         if (m.boss) {
@@ -866,9 +1206,16 @@
         ctx.shadowColor = "#772c9a";
         ctx.shadowBlur = 12;
         const monsterGradient = ctx.createRadialGradient(-6, -8, 2, 0, 0, 20);
-        monsterGradient.addColorStop(0, m.hitFlash ? "#fff0ff" : "#c178dd");
-        monsterGradient.addColorStop(0.45, m.hitFlash ? "#ec91d9" : (m.boss ? "#8d42c7" : "#772c9a"));
-        monsterGradient.addColorStop(1, m.boss ? "#35104f" : "#43145c");
+        const colors = {
+          forest: ["#c178dd", "#772c9a", "#43145c"],
+          autumn: ["#ffb06e", "#c64f47", "#672d39"],
+          desert: ["#ded16f", "#8d8a37", "#4b542c"],
+          swamp: ["#9be5bd", "#397d70", "#20494a"],
+          highlands: ["#c3e9ff", "#4d83bb", "#283f6e"]
+        }[m.biome] || ["#c178dd", "#772c9a", "#43145c"];
+        monsterGradient.addColorStop(0, m.hitFlash ? "#fff0ff" : colors[0]);
+        monsterGradient.addColorStop(0.45, m.hitFlash ? "#ec91d9" : (m.boss ? "#8d42c7" : colors[1]));
+        monsterGradient.addColorStop(1, m.boss ? "#35104f" : colors[2]);
         ctx.fillStyle = monsterGradient;
         ctx.beginPath();
         ctx.arc(0, 0, m.radius, 0, Math.PI * 2);
@@ -952,6 +1299,7 @@
       ctx.restore();
 
       particles.forEach(p => {
+        if (!inView(p, 20)) return;
         ctx.globalAlpha = Math.min(1, p.life * 2);
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -959,6 +1307,7 @@
         ctx.fill();
       });
       fireflies.forEach(f => {
+        if (!inView(f, 20)) return;
         const flicker = 0.35 + (Math.sin(now / 700 + f.phase) + 1) * 0.28;
         ctx.globalAlpha = flicker;
         ctx.fillStyle = "#dfff8b";
@@ -986,6 +1335,10 @@
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, w, h);
 
+      const mapW = Math.min(174, w * 0.31);
+      const mapH = mapW * WORLD_HEIGHT / WORLD_WIDTH;
+      const mapX = w - mapW - 12;
+      const mapY = 12;
       let nearestCrystal = null;
       let nearestDistance = Infinity;
       crystals.forEach(c => {
@@ -1004,8 +1357,8 @@
         const screenX = nearestCrystal.x - camera.x;
         const screenY = nearestCrystal.y - camera.y;
         const angle = Math.atan2(screenY - h / 2, screenX - w / 2);
-        const centerX = w / 2 + Math.cos(angle) * 90;
-        const centerY = h / 2 + Math.sin(angle) * 90;
+        const centerX = Math.max(24, Math.min(w - 24, w / 2 + Math.cos(angle) * Math.min(w, h) * 0.29));
+        const centerY = Math.max(24, Math.min(h - 24, h / 2 + Math.sin(angle) * Math.min(w, h) * 0.29));
         ctx.save();
         ctx.translate(centerX, centerY);
         ctx.rotate(angle);
@@ -1020,14 +1373,44 @@
         ctx.restore();
       }
 
-      const mapW = Math.min(150, w * 0.28);
-      const mapH = mapW * WORLD_HEIGHT / WORLD_WIDTH;
-      const mapX = w - mapW - 12;
-      const mapY = 12;
       ctx.fillStyle = "rgba(10, 32, 29, 0.82)";
       ctx.fillRect(mapX - 4, mapY - 4, mapW + 8, mapH + 8);
       ctx.fillStyle = "#34794b";
       ctx.fillRect(mapX, mapY, mapW, mapH);
+      ctx.fillStyle = "rgba(202, 231, 231, 0.62)";
+      ctx.fillRect(mapX, mapY, mapW, mapH * 740 / WORLD_HEIGHT);
+      ctx.fillStyle = "rgba(210, 149, 83, 0.7)";
+      ctx.fillRect(mapX + mapW * 3050 / WORLD_WIDTH, mapY + mapH * 740 / WORLD_HEIGHT,
+        mapW * (WORLD_WIDTH - 3050) / WORLD_WIDTH, mapH * (2050 - 740) / WORLD_HEIGHT);
+      ctx.fillStyle = "rgba(207, 165, 98, 0.88)";
+      ctx.fillRect(mapX + mapW * 3050 / WORLD_WIDTH, mapY + mapH * 2050 / WORLD_HEIGHT,
+        mapW * (WORLD_WIDTH - 3050) / WORLD_WIDTH, mapH * (WORLD_HEIGHT - 2050) / WORLD_HEIGHT);
+      ctx.fillStyle = "rgba(67, 110, 75, 0.78)";
+      ctx.fillRect(mapX, mapY + mapH * 1950 / WORLD_HEIGHT, mapW * 1650 / WORLD_WIDTH, mapH * 1250 / WORLD_HEIGHT);
+      LAKES.forEach(lake => {
+        ctx.fillStyle = "#368d96";
+        ctx.beginPath();
+        ctx.ellipse(mapX + lake.x / WORLD_WIDTH * mapW, mapY + lake.y / WORLD_HEIGHT * mapH,
+          lake.rx / WORLD_WIDTH * mapW, lake.ry / WORLD_HEIGHT * mapH, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = "rgba(178, 139, 86, 0.8)";
+      ctx.lineWidth = Math.max(1, mapW / 50);
+      ctx.beginPath();
+      ctx.moveTo(mapX + mapW * 100 / WORLD_WIDTH, mapY + mapH * 1580 / WORLD_HEIGHT);
+      ctx.bezierCurveTo(mapX + mapW * 800 / WORLD_WIDTH, mapY + mapH * 1480 / WORLD_HEIGHT,
+        mapX + mapW * 700 / WORLD_WIDTH, mapY + mapH * 930 / WORLD_HEIGHT,
+        mapX + mapW * 1430 / WORLD_WIDTH, mapY + mapH * 1040 / WORLD_HEIGHT);
+      ctx.bezierCurveTo(mapX + mapW * 2200 / WORLD_WIDTH, mapY + mapH * 1170 / WORLD_HEIGHT,
+        mapX + mapW * 2030 / WORLD_WIDTH, mapY + mapH * 1900 / WORLD_HEIGHT,
+        mapX + mapW * 2760 / WORLD_WIDTH, mapY + mapH * 1640 / WORLD_HEIGHT);
+      ctx.stroke();
+      SHRINES.forEach(shrine => {
+        ctx.fillStyle = "#9cfff0";
+        ctx.beginPath();
+        ctx.arc(mapX + shrine.x / WORLD_WIDTH * mapW, mapY + shrine.y / WORLD_HEIGHT * mapH, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
       crystals.forEach(c => {
         if (c.taken) return;
         ctx.fillStyle = "#54eaff";
