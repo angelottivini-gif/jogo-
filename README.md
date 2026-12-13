@@ -4,7 +4,7 @@ Jogo de exploracao em mundo aberto. Esta versao pode ser instalada como app Andr
 
 ## Usar no app Web Server do celular
 
-1. [Baixe o pacote para Web Server](https://github.com/angelottivini-gif/jogo-/releases/download/v1.2.0/lenda-cristal-web.zip).
+1. [Baixe o pacote para Web Server](https://github.com/angelottivini-gif/jogo-/releases/download/v1.3.0/lenda-cristal-web.zip).
 2. No app **Arquivos** do Android, extraia o ZIP.
 3. Copie `index.html` para a pasta de arquivos do site indicada pelo seu app Web Server (normalmente `www`, `htdocs` ou `public`).
 4. Inicie o servidor e abra no navegador o endereco local que o app mostrar, por exemplo `http://localhost:8080`.
@@ -19,10 +19,12 @@ O pacote web contem um unico `index.html`, sem bibliotecas ou imagens externas. 
 - O Guardiao aparece no minimapa depois que desperta.
 - Mundo expandido com cinco biomas, lagos, caminhos, ruinas e santuarios de cristais.
 - Cristais em grupos e uma batalha final contra o Guardiao, que desperta depois de encontrar todos os 24.
+- Visual de aventura em pixel art, com controles direcionais, impulso, magia, pausa e ajuda para celular.
+- A tela acompanha o personagem pelo mundo aberto; os controles se ajustam a telas estreitas.
 
 ## Instalar como app Android
 
-1. Baixe [`app-debug.apk`](https://github.com/angelottivini-gif/jogo-/releases/download/v1.2.0/app-debug.apk).
+1. Baixe [`app-debug.apk`](https://github.com/angelottivini-gif/jogo-/releases/download/v1.3.0/app-debug.apk).
 2. Abra o app **Arquivos** ou **Downloads** do celular e toque em `app-debug.apk`.
 3. Se aparecer a opcao "Abrir com", escolha **Instalador de pacotes** ou **Instalador do Android**. O Acode e um editor de codigo; nao escolha essa opcao para instalar.
 4. Se o Android bloquear a instalacao, permita que **Arquivos** instale apps dessa origem e tente novamente.
@@ -33,9 +35,9 @@ No Android, abra **Configuracoes > Apps > Acode > Abrir por padrao > Limpar padr
 
 ## Controles
 
-- Use as setas na tela ou um teclado conectado para se mover.
-- Segure `Shift` enquanto se move para correr.
-- Toque em **MAGIA** para atacar.
+- Use o direcional na tela ou as teclas de seta para se mover.
+- Toque em **IMPULSO** para avançar rapidamente e em **MAGIA** para atacar.
+- Use os botoes de ajuda e pausa no topo para consultar os controles ou pausar.
 
 ## Compilar
 

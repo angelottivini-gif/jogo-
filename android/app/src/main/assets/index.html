@@ -7,9 +7,9 @@
   <title>A Lenda do Cristal Magico</title>
   <style>
     :root {
-      --ink: #effffb;
-      --panel: #172e4b;
-      --panel-2: #102b25;
+      --ink: #e7eee3;
+      --panel: #142a29;
+      --panel-2: #0e201f;
       --magic: #7548db;
       --gold: #ffd166;
     }
@@ -20,7 +20,7 @@
       margin: 0;
       min-height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at top, #1a5144, var(--panel-2) 72%);
+      background: var(--panel-2);
       color: var(--ink);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       text-align: center;
@@ -28,20 +28,20 @@
     }
 
     header {
-      height: 78px;
+      height: 82px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       padding: 10px 18px;
-      background: rgba(23, 46, 75, 0.94);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
-      border-bottom: 2px solid rgba(117, 72, 219, 0.28);
+      background: #142a29;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      border-bottom: 1px solid rgba(220, 244, 230, 0.16);
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(18px, 4vw, 28px);
+      font-size: clamp(17px, 4vw, 26px);
       white-space: nowrap;
     }
 
@@ -53,11 +53,11 @@
     }
 
     .badge {
-      min-width: 126px;
-      padding: 8px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      background: rgba(7, 26, 30, 0.55);
+      min-width: 84px;
+      padding: 8px 10px;
+      border: 1px solid rgba(210, 232, 223, 0.2);
+      border-radius: 10px;
+      background: rgba(27, 49, 47, 0.72);
       font-weight: 800;
     }
 
@@ -65,8 +65,8 @@
       min-height: 38px;
       width: 44px;
       padding: 4px;
-      border-radius: 999px;
-      background: rgba(7, 26, 30, 0.55);
+      border-radius: 10px;
+      background: rgba(27, 49, 47, 0.72);
       box-shadow: none;
       font-size: 17px;
     }
@@ -74,7 +74,7 @@
     #health {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(90deg, rgba(177, 48, 70, 0.72), rgba(7, 26, 30, 0.55));
+      background: linear-gradient(90deg, rgba(177, 48, 70, 0.72), rgba(27, 49, 47, 0.72));
     }
 
     #health::before {
@@ -102,8 +102,8 @@
       padding: 10px 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      background: rgba(10, 35, 34, 0.78);
-      box-shadow: 0 8px 24px rgba(4, 20, 18, 0.22);
+      background: rgba(12, 31, 31, 0.91);
+      box-shadow: 0 8px 24px rgba(4, 20, 18, 0.3);
       text-align: left;
       backdrop-filter: blur(6px);
     }
@@ -111,7 +111,7 @@
     #quest strong {
       display: block;
       margin-bottom: 3px;
-      color: #83efff;
+      color: #e2c985;
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -125,7 +125,7 @@
     #region-label {
       display: block;
       margin-top: 5px;
-      color: #b7cfc7;
+      color: #b9c9bd;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -177,10 +177,10 @@
 
     #game-wrap {
       position: relative;
-      height: calc(100vh - 158px);
+      height: calc(100vh - 278px);
       min-height: 220px;
       overflow: hidden;
-      background: #183d31;
+      background: #213d38;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: inset 0 16px 30px rgba(5, 22, 20, 0.2);
     }
@@ -210,7 +210,7 @@
       padding: 28px 24px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 22px;
-      background: rgba(23, 46, 75, 0.96);
+      background: rgba(20, 42, 41, 0.98);
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
     }
 
@@ -218,44 +218,144 @@
     .card p { margin: 0 0 20px; color: #cde7df; }
 
     #controls {
-      height: 80px;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(52px, 78px));
-      justify-content: center;
+      height: 148px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 8px;
-      background: rgba(16, 43, 37, 0.92);
+      gap: 16px;
+      padding: 12px clamp(14px, 4vw, 36px);
+      background: #142a29;
     }
 
     button {
-      min-height: 56px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      background: #2b7b62;
-      color: white;
-      font-size: 20px;
+      min-height: 52px;
+      border: 2px solid rgba(202, 229, 218, 0.32);
+      border-radius: 10px;
+      background: #203c38;
+      color: #f0f3df;
+      font-size: 18px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 0 #174638;
+      box-shadow: 0 3px 0 rgba(5, 16, 16, 0.58);
       touch-action: none;
     }
 
     button:active,
     button.pressed {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #174638;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(5, 16, 16, 0.58);
+    }
+
+    #dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 54px);
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    #dpad button {
+      width: 54px;
+      height: 54px;
+      min-height: 54px;
+      font-size: 19px;
+      border-color: #49645d;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #102321;
+    }
+
+    #move-up { grid-column: 2; grid-row: 1; }
+    #move-left { grid-column: 1; grid-row: 2; }
+    #move-down { grid-column: 2; grid-row: 2; }
+    #move-right { grid-column: 3; grid-row: 2; }
+
+    #actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #actions button {
+      width: clamp(76px, 23vw, 110px);
+      height: 90px;
+      line-height: 1.15;
+      font-size: clamp(14px, 4vw, 18px);
+      border-radius: 12px;
+      border-color: #728b7e;
+      box-shadow: 0 3px 0 #102321;
     }
 
     #magic {
       background: var(--magic);
-      box-shadow: 0 5px 0 #493087;
-      font-size: 14px;
+      border-color: #a17bc6 !important;
+      box-shadow: 0 3px 0 #493087 !important;
     }
 
     #magic:active,
-    #magic.pressed { box-shadow: 0 2px 0 #493087; }
+    #magic.pressed { box-shadow: 0 1px 0 #493087 !important; }
     #magic.cooldown { filter: grayscale(0.7); opacity: 0.55; }
+    #dash.cooldown { color: #98aaa2; opacity: 0.65; }
+
+    #footer-hud {
+      height: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px;
+      border-top: 1px solid rgba(202, 229, 218, 0.2);
+      background: #142a29;
+      color: #d3e2d9;
+      font-weight: 800;
+    }
+
+    #magic-status { color: #d8b7f4; }
+
+    #utility-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #utility-controls button {
+      width: 38px;
+      min-height: 38px;
+      padding: 4px;
+      font-size: 16px;
+      border-radius: 9px;
+      box-shadow: none;
+    }
+
+    #help-panel {
+      position: absolute;
+      z-index: 6;
+      top: 14px;
+      left: 50%;
+      display: none;
+      width: min(320px, calc(100% - 32px));
+      transform: translateX(-50%);
+      padding: 16px;
+      border: 1px solid #718b7c;
+      border-radius: 12px;
+      background: rgba(12, 31, 31, 0.96);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    #help-panel.visible { display: block; }
+
+    #pause-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: none;
+      place-items: center;
+      background: rgba(5, 18, 18, 0.66);
+      backdrop-filter: blur(3px);
+    }
+
+    #pause-overlay.visible { display: grid; }
 
     #restart {
       background: var(--gold);
@@ -264,11 +364,24 @@
     }
 
     @media (max-width: 520px) {
-      header { height: 96px; flex-direction: column; justify-content: center; gap: 4px; }
-      #game-wrap { height: calc(100vh - 176px); }
-      #controls { height: 80px; grid-template-columns: repeat(5, 1fr); }
-      .badge { min-width: 112px; padding: 6px 8px; }
-      button { border-radius: 12px; }
+      header {
+        height: 108px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        padding: 7px 10px;
+      }
+      h1 { font-size: 19px; }
+      #status { width: 100%; justify-content: center; gap: 5px; }
+      .badge { min-width: 68px; padding: 7px 8px; font-size: 13px; }
+      #sound-toggle { min-height: 38px; width: 40px; }
+      #game-wrap { height: calc(100vh - 302px); }
+      #controls { height: 148px; padding: 10px 8px; gap: 3px; }
+      #dpad { grid-template-columns: repeat(3, min(15vw, 52px)); grid-template-rows: repeat(2, min(15vw, 52px)); gap: 4px; }
+      #dpad button { width: min(15vw, 52px); height: min(15vw, 52px); min-height: min(15vw, 52px); }
+      #actions { gap: 6px; }
+      #actions button { width: min(21vw, 84px); height: 84px; padding: 4px; }
+      #footer-hud { height: 46px; padding: 0 14px; font-size: 13px; }
     }
   </style>
 </head>
@@ -277,8 +390,12 @@
     <h1>💎 A Lenda do Cristal Mágico</h1>
     <div id="status">
       <div class="badge" id="health"><span>Vida: 100 ❤️</span></div>
-      <div class="badge" id="crystals">Cristais: 0 / 18 💎</div>
+      <div class="badge" id="crystals">💎 0 / 24</div>
       <button id="sound-toggle" aria-label="Desativar sons" title="Som ligado">🔊</button>
+      <div id="utility-controls">
+        <button id="help-toggle" aria-label="Como jogar">?</button>
+        <button id="pause-toggle" aria-label="Pausar jogo">Ⅱ</button>
+      </div>
     </div>
   </header>
 
@@ -293,6 +410,10 @@
       <div id="boss-name"><span>Guardião das Sombras</span><span id="boss-percent">100%</span></div>
       <div id="boss-track"><div id="boss-fill"></div></div>
     </div>
+    <div id="help-panel">
+      <strong>Como jogar</strong><br>
+      Use as setas para explorar. Colete os cristais das seis clareiras e as poções verdes para recuperar vida. O Guardião desperta quando você encontrar todos os cristais: aproxime-se e use <b>Magia</b> para derrotá-lo. Toque em <b>Impulso</b> para escapar rapidamente.
+    </div>
     <div id="overlay">
       <div class="card">
         <h2 id="result-title">Vitória!</h2>
@@ -300,14 +421,30 @@
         <button id="restart">Jogar novamente</button>
       </div>
     </div>
+    <div id="pause-overlay">
+      <div class="card">
+        <h2>Jogo pausado</h2>
+        <p>Respire um pouco. Sua aventura está esperando.</p>
+        <button id="resume">Continuar</button>
+      </div>
+    </div>
   </main>
 
   <div id="controls" aria-label="Controles do jogo">
-    <button class="move" data-key="left" aria-label="Mover para esquerda">⬅️</button>
-    <button class="move" data-key="up" aria-label="Mover para cima">⬆️</button>
-    <button class="move" data-key="down" aria-label="Mover para baixo">⬇️</button>
-    <button class="move" data-key="right" aria-label="Mover para direita">➡️</button>
-    <button id="magic" aria-label="Usar magia">✨ MAGIA</button>
+    <div id="dpad" aria-label="Mover">
+      <button class="move" id="move-up" data-key="up" aria-label="Mover para cima">▲</button>
+      <button class="move" id="move-left" data-key="left" aria-label="Mover para esquerda">◀</button>
+      <button class="move" id="move-down" data-key="down" aria-label="Mover para baixo">▼</button>
+      <button class="move" id="move-right" data-key="right" aria-label="Mover para direita">▶</button>
+    </div>
+    <div id="actions">
+      <button id="dash" aria-label="Usar impulso">Impulso</button>
+      <button id="magic" aria-label="Usar magia">✦ Magia</button>
+    </div>
+  </div>
+  <div id="footer-hud">
+    <span>◉ <span id="region-footer">Floresta Esmeralda</span></span>
+    <span id="magic-status">✦ Magia pronta</span>
   </div>
 
   <script>
@@ -316,6 +453,7 @@
     const healthText = document.getElementById("health");
     const crystalText = document.getElementById("crystals");
     const overlay = document.getElementById("overlay");
+    const pauseOverlay = document.getElementById("pause-overlay");
     const resultTitle = document.getElementById("result-title");
     const resultText = document.getElementById("result-text");
     const magicButton = document.getElementById("magic");
@@ -325,6 +463,11 @@
     const bossFill = document.getElementById("boss-fill");
     const bossPercent = document.getElementById("boss-percent");
     const regionLabel = document.getElementById("region-label");
+    const regionFooter = document.getElementById("region-footer");
+    const magicStatus = document.getElementById("magic-status");
+    const dashButton = document.getElementById("dash");
+    const pauseButton = document.getElementById("pause-toggle");
+    const helpPanel = document.getElementById("help-panel");
 
     const TOTAL_CRYSTALS = 24;
     const WORLD_WIDTH = 4800;
@@ -349,7 +492,7 @@
       { x: 910, y: 2170, type: "hut" },
       { x: 3870, y: 2150, type: "obelisk" }
     ];
-    let player, crystals, monsters, particles, potions, score, hp, keys, lastTime, playing, camera, trees, decorations;
+    let player, crystals, monsters, particles, potions, score, hp, keys, lastTime, playing, paused, camera, trees, decorations;
     let fireflies = [];
     let magicReadyAt = 0;
     let damageFlash = 0;
@@ -362,10 +505,10 @@
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      const dpr = 1;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const renderScale = 0.34;
+      canvas.width = Math.max(1, Math.round(rect.width * renderScale));
+      canvas.height = Math.max(1, Math.round(rect.height * renderScale));
+      ctx.setTransform(canvas.width / rect.width, 0, 0, canvas.height / rect.height, 0, 0);
       if (player) player.speed = Math.max(180, rect.width * 0.27);
     }
 
@@ -420,13 +563,17 @@
       keys = {};
       lastTime = performance.now();
       playing = true;
+      paused = false;
       magicReadyAt = 0;
       damageFlash = 0;
       invulnerableUntil = performance.now() + 2200;
       lastDamageAt = 0;
       dashReadyAt = 0;
       overlay.classList.remove("visible");
+      pauseOverlay.classList.remove("visible");
       bossHud.classList.remove("visible");
+      pauseButton.textContent = "Ⅱ";
+      pauseButton.setAttribute("aria-label", "Pausar jogo");
 
       SHRINES.forEach(shrine => {
         for (let i = 0; i < 4; i++) {
@@ -472,11 +619,11 @@
       }
       boss = monsters.find(m => m.boss) || null;
       if (boss) Object.assign(boss, { x: SHRINES[4].x, y: SHRINES[4].y, speed: 42 });
-      for (let i = 0; i < 430; i++) {
+      for (let i = 1750; i > 0; i--) {
         let point = randomPoint(28);
         let attempts = 0;
-        while ((Math.hypot(point.x - start.x, point.y - start.y) < 130 || lakeAt(point.x, point.y, 100)) && attempts++ < 30) point = randomPoint(28);
-        trees.push({ ...point, size: 0.75 + Math.random() * 0.8, biome: biomeAt(point.x, point.y), phase: Math.random() * 6 });
+        while ((Math.hypot(point.x - start.x, point.y - start.y) < 180 || lakeAt(point.x, point.y, 125)) && attempts++ < 30) point = randomPoint(28);
+        trees.push({ ...point, size: 1 + Math.random() * 1.3, biome: biomeAt(point.x, point.y), phase: Math.random() * 6 });
       }
       for (let i = 0; i < 2600; i++) {
         const point = randomPoint(16);
@@ -534,7 +681,7 @@
     }
 
     function attack() {
-      if (!playing || performance.now() < magicReadyAt) return;
+      if (!playing || paused || performance.now() < magicReadyAt) return;
       magicReadyAt = performance.now() + 900;
       magicButton.classList.add("cooldown");
       let hits = 0;
@@ -562,11 +709,12 @@
         ? `Você reuniu os ${TOTAL_CRYSTALS} cristais e derrotou o Guardião das Sombras!`
         : `Você reuniu ${score} cristais antes de cair. Tente novamente!`;
       overlay.classList.add("visible");
+      pauseOverlay.classList.remove("visible");
       playTone(won ? 880 : 130, won ? 0.45 : 0.35, won ? "triangle" : "sawtooth", 0.055);
     }
 
     function update(dt, now) {
-      if (!playing) return;
+      if (!playing || paused) return;
 
       let dx = 0;
       let dy = 0;
@@ -579,12 +727,13 @@
         const length = Math.hypot(dx, dy);
         dx /= length;
         dy /= length;
-        const dashing = (keys.ShiftLeft || keys.ShiftRight) && now >= dashReadyAt;
+        const dashing = (keys.dash || keys.ShiftLeft || keys.ShiftRight || keys.Shift) && now >= dashReadyAt;
         const movementSpeed = dashing ? player.speed * 2.25 : player.speed;
         if (dashing) {
           dashReadyAt = now + 1200;
           if (Math.random() < 0.35) spawnParticles(player.x, player.y, "#83efff", 2);
         }
+        keys.dash = false;
         const nextX = Math.max(player.radius, Math.min(WORLD_WIDTH - player.radius, player.x + dx * movementSpeed * dt));
         const nextY = Math.max(player.radius, Math.min(WORLD_HEIGHT - player.radius, player.y + dy * movementSpeed * dt));
         if (!lakeAt(nextX, player.y, player.radius + 3)) player.x = nextX;
@@ -680,11 +829,19 @@
       particles = particles.filter(p => p.life > 0);
       damageFlash = Math.max(0, damageFlash - dt * 3);
 
-      if (now >= magicReadyAt) magicButton.classList.remove("cooldown");
+      if (now >= magicReadyAt) {
+        magicButton.classList.remove("cooldown");
+        magicStatus.textContent = "✦ Magia pronta";
+      } else {
+        magicButton.classList.add("cooldown");
+        magicStatus.textContent = "✦ Magia recarregando";
+      }
+      if (now >= dashReadyAt) dashButton.classList.remove("cooldown");
+      else dashButton.classList.add("cooldown");
       const healthValue = Math.max(0, Math.ceil(hp));
       healthText.style.setProperty("--health", `${healthValue}%`);
       healthText.innerHTML = `<span>Vida: ${healthValue} ❤️</span>`;
-      crystalText.textContent = `Cristais: ${score} / ${TOTAL_CRYSTALS} 💎`;
+      crystalText.textContent = `💎 ${score} / ${TOTAL_CRYSTALS}`;
       const currentBiome = biomeAt(player.x, player.y);
       regionLabel.textContent = ({
         highlands: "Picos da Aurora",
@@ -693,6 +850,7 @@
         desert: "Dunas do Sol",
         swamp: "Brejo das Lanternas"
       })[currentBiome];
+      regionFooter.textContent = regionLabel.textContent;
       questText.textContent = score >= TOTAL_CRYSTALS
         ? "O Guardião despertou! Derrote-o com ✨"
         : `Reúna cristais: ${TOTAL_CRYSTALS - score} restantes`;
@@ -700,61 +858,67 @@
 
     function drawTree(tree) {
       const { x, y, biome, size, phase } = tree;
-      const foliage = {
-        forest: ["#2c7a48", "#246a40", "#398b50", "#1d5f38", "#1f663a"],
-        autumn: ["#b85c35", "#9d462d", "#d27a3c", "#803b2b", "#aa5632"],
-        swamp: ["#426b49", "#36583f", "#66834a", "#284b3c", "#365c3b"],
-        highlands: ["#547d71", "#456b62", "#70968a", "#385e57", "#466b61"],
-        desert: ["#748849", "#68783f", "#9b9b4e", "#536638", "#687846"]
+      const palette = {
+        forest: ["#183b39", "#214944", "#2d5a50", "#39695a"],
+        autumn: ["#4c302d", "#784238", "#a5583b", "#cf8050"],
+        swamp: ["#203c37", "#2d5142", "#42654a", "#63784f"],
+        highlands: ["#334c4a", "#496360", "#638078", "#8ba093"],
+        desert: ["#414334", "#58613b", "#727744", "#929052"]
       }[biome];
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(size, size);
-      const sway = Math.sin(performance.now() / 900 + phase) * 1.2;
+      const sway = Math.sin(performance.now() / 1800 + phase) * 0.8;
       ctx.translate(sway, 0);
-      ctx.fillStyle = "rgba(4, 29, 20, 0.28)";
+      ctx.fillStyle = "rgba(5, 20, 21, 0.52)";
       ctx.beginPath();
-      ctx.ellipse(9, 22, 24, 10, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(9, 10, 34, 13, -0.15, 0, Math.PI * 2);
       ctx.fill();
 
-      const trunkGradient = ctx.createLinearGradient(-7, 0, 9, 28);
-      trunkGradient.addColorStop(0, "#8a5e37");
-      trunkGradient.addColorStop(0.55, "#5d3d27");
-      trunkGradient.addColorStop(1, "#3b281e");
-      ctx.fillStyle = trunkGradient;
-      ctx.beginPath();
-      ctx.moveTo(-7, 2);
-      ctx.quadraticCurveTo(-9, 17, -5, 31);
-      ctx.lineTo(8, 31);
-      ctx.quadraticCurveTo(7, 13, 6, 2);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillStyle = "#392f29";
+      ctx.fillRect(-6, -34, 13, 44);
+      ctx.fillStyle = "#70523c";
+      ctx.fillRect(-3, -29, 4, 35);
+      ctx.fillStyle = "#28483f";
+      ctx.fillRect(-13, -3, 27, 8);
 
-      ctx.strokeStyle = "rgba(54, 34, 22, 0.75)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(1, 6);
-      ctx.quadraticCurveTo(-2, 16, 3, 29);
-      ctx.stroke();
-
-      const canopy = [
-        [-15, -2, 18, foliage[0]],
-        [8, -7, 20, foliage[1]],
-        [-2, -22, 22, foliage[2]],
-        [15, 9, 16, foliage[3]],
-        [-17, 11, 15, foliage[4]]
-      ];
-      canopy.forEach(([cx, cy, radius, color]) => {
-        ctx.fillStyle = color;
+      const bough = (top, halfWidth, base, colors) => {
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.moveTo(0, top);
+        ctx.lineTo(-halfWidth * 0.42, top + 18);
+        ctx.lineTo(-halfWidth * 0.25, top + 18);
+        ctx.lineTo(-halfWidth, base - 9);
+        ctx.lineTo(-halfWidth + 7, base - 4);
+        ctx.lineTo(halfWidth - 7, base - 4);
+        ctx.lineTo(halfWidth, base - 9);
+        ctx.lineTo(halfWidth * 0.25, top + 18);
+        ctx.lineTo(halfWidth * 0.42, top + 18);
+        ctx.closePath();
+        ctx.fillStyle = colors[0];
         ctx.fill();
-      });
-      ctx.fillStyle = biome === "autumn" ? "rgba(255, 202, 105, 0.44)" : "rgba(137, 196, 119, 0.44)";
-      ctx.beginPath();
-      ctx.arc(-8, -25, 8, 0, Math.PI * 2);
-      ctx.arc(8, -18, 7, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = colors[1];
+        ctx.beginPath();
+        ctx.moveTo(0, top + 8);
+        ctx.lineTo(-halfWidth * 0.62, base - 12);
+        ctx.lineTo(-halfWidth * 0.18, base - 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = colors[2];
+        ctx.beginPath();
+        ctx.moveTo(-halfWidth + 7, base - 4);
+        ctx.lineTo(halfWidth - 7, base - 4);
+        ctx.lineTo(halfWidth, base - 9);
+        ctx.lineTo(halfWidth - 4, base);
+        ctx.lineTo(-halfWidth + 5, base);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = colors[3];
+        ctx.fillRect(-halfWidth * 0.58, base - 19, Math.max(4, halfWidth * 0.22), 4);
+      };
+      bough(-126, 16, -80, [palette[0], palette[1], palette[2], palette[3]]);
+      bough(-96, 27, -46, [palette[0], palette[1], palette[2], palette[3]]);
+      bough(-61, 38, -12, [palette[0], palette[1], palette[2], palette[3]]);
+      bough(-28, 48, 20, [palette[0], palette[1], palette[2], palette[3]]);
       ctx.restore();
     }
 
@@ -898,9 +1062,9 @@
       ctx.save();
       ctx.translate(-camera.x, -camera.y);
       const ground = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
-      ground.addColorStop(0, "#3c8452");
-      ground.addColorStop(0.5, "#34794b");
-      ground.addColorStop(1, "#2d6842");
+      ground.addColorStop(0, "#314e43");
+      ground.addColorStop(0.5, "#29473e");
+      ground.addColorStop(1, "#233f38");
       ctx.fillStyle = ground;
       ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
@@ -1020,7 +1184,7 @@
       ctx.lineWidth = 48;
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+      ctx.fillStyle = "rgba(206, 232, 198, 0.045)";
       const tileSize = 42;
       const startX = Math.floor(camera.x / tileSize) * tileSize;
       const startY = Math.floor(camera.y / tileSize) * tileSize;
@@ -1252,51 +1416,59 @@
       ctx.save();
       ctx.translate(player.x, player.y);
       ctx.scale(player.facing, 1);
-      ctx.fillStyle = "rgba(12, 32, 40, 0.32)";
+      const walkBob = (keys.left || keys.right || keys.up || keys.down
+        || keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown)
+        ? Math.round(Math.sin(now / 70) * 2)
+        : 0;
+      ctx.translate(0, walkBob);
+      ctx.fillStyle = "rgba(7, 18, 19, 0.48)";
       ctx.beginPath();
-      ctx.ellipse(5, 19, 21, 8, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(5, 5, 21, 8, -0.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowColor = "rgba(40, 120, 232, 0.8)";
-      ctx.shadowBlur = 12;
-      const heroGradient = ctx.createLinearGradient(-17, -20, 17, 20);
-      heroGradient.addColorStop(0, "#58a7ff");
-      heroGradient.addColorStop(0.5, "#2878e8");
-      heroGradient.addColorStop(1, "#17458f");
-      ctx.fillStyle = heroGradient;
+      ctx.fillStyle = "#302a2b";
+      ctx.fillRect(-8, -8, 7, 8);
+      ctx.fillRect(2, -8, 7, 8);
+      ctx.fillStyle = "#8b6651";
+      ctx.fillRect(-9, -11, 8, 4);
+      ctx.fillRect(2, -11, 8, 4);
+      ctx.fillStyle = "#1d4644";
+      ctx.fillRect(-10, -31, 21, 23);
+      ctx.fillStyle = "#367267";
+      ctx.fillRect(-7, -29, 15, 16);
+      ctx.fillStyle = "#d0b77f";
+      ctx.fillRect(-10, -15, 21, 3);
+      ctx.fillRect(-3, -31, 3, 20);
+      ctx.fillStyle = "#a85d55";
+      ctx.fillRect(-14, -29, 5, 18);
+      ctx.fillRect(-15, -29, 7, 4);
+      ctx.fillStyle = "#d8aa7d";
+      ctx.fillRect(-7, -47, 15, 15);
+      ctx.fillStyle = "#544641";
+      ctx.fillRect(-9, -49, 18, 6);
+      ctx.fillRect(-7, -53, 12, 5);
+      ctx.fillStyle = "#172c2b";
+      ctx.fillRect(-7, -42, 3, 2);
+      ctx.fillRect(3, -42, 3, 2);
+      ctx.fillStyle = "#ad8963";
+      ctx.fillRect(-3, -35, 7, 2);
+      ctx.fillStyle = "#705844";
+      ctx.fillRect(13, -31, 4, 33);
+      ctx.fillStyle = "#9c8260";
+      ctx.fillRect(14, -30, 2, 29);
+      ctx.fillStyle = "#76f2d5";
+      ctx.shadowColor = "#6bffe0";
+      ctx.shadowBlur = 11;
       ctx.beginPath();
-      ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+      ctx.moveTo(15, -49); ctx.lineTo(20, -42); ctx.lineTo(16, -35); ctx.lineTo(11, -42); ctx.closePath();
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = "#17345f";
-      ctx.beginPath();
-      ctx.moveTo(-14, -8);
-      ctx.quadraticCurveTo(-12, -25, 0, -27);
-      ctx.quadraticCurveTo(12, -25, 14, -8);
-      ctx.lineTo(8, -5);
-      ctx.lineTo(0, -12);
-      ctx.lineTo(-8, -5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#dba886";
-      ctx.beginPath();
-      ctx.arc(0, -20, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#17345f";
-      ctx.beginPath();
-      ctx.arc(0, -24, 10, Math.PI, Math.PI * 2);
-      ctx.lineTo(9, -20);
-      ctx.quadraticCurveTo(3, -27, -9, -21);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#7ce5c4";
-      ctx.beginPath();
-      ctx.moveTo(-3, -21); ctx.lineTo(3, -21); ctx.lineTo(0, -15); ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-      ctx.beginPath();
-      ctx.arc(-5, 2, 3, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = "rgba(236, 255, 229, 0.9)";
+      ctx.fillRect(13, -43, 2, 4);
       ctx.restore();
+
+      trees.forEach(tree => {
+        if (tree.y > player.y + 18 && inView(tree, 150)) drawTree(tree);
+      });
 
       particles.forEach(p => {
         if (!inView(p, 20)) return;
@@ -1436,14 +1608,19 @@
     }
 
     window.addEventListener("keydown", event => {
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].includes(event.key)) event.preventDefault();
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", " "].includes(event.key)) event.preventDefault();
+      keys[event.code] = true;
+      keys[event.key] = true;
+      if (event.key.toLowerCase() === "p") togglePause();
+      if (event.key.toLowerCase() === "h") helpPanel.classList.toggle("visible");
       if (event.key === " ") {
-        event.preventDefault();
         attack();
       }
-      keys[event.key] = true;
     });
-    window.addEventListener("keyup", event => { keys[event.key] = false; });
+    window.addEventListener("keyup", event => {
+      keys[event.code] = false;
+      keys[event.key] = false;
+    });
 
     document.querySelectorAll(".move").forEach(button => {
       const key = button.dataset.key;
@@ -1468,6 +1645,23 @@
       event.preventDefault();
       attack();
     });
+    dashButton.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      if (!paused && performance.now() >= dashReadyAt) keys.dash = true;
+    });
+    document.getElementById("help-toggle").addEventListener("click", () => {
+      helpPanel.classList.toggle("visible");
+    });
+    function togglePause() {
+      if (!playing) return;
+      paused = !paused;
+      pauseOverlay.classList.toggle("visible", paused);
+      pauseButton.textContent = paused ? "▶" : "Ⅱ";
+      pauseButton.setAttribute("aria-label", paused ? "Continuar jogo" : "Pausar jogo");
+      keys = {};
+    }
+    pauseButton.addEventListener("click", togglePause);
+    document.getElementById("resume").addEventListener("click", togglePause);
     soundButton.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       soundButton.textContent = soundEnabled ? "🔊" : "🔇";
